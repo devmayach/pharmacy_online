@@ -52,6 +52,40 @@
           <div class="form-group">
             <label>Telephone *</label>
             <input type="tel" [(ngModel)]="telephone" placeholder="06 00 00 00 00">
+
+          <!-- Delivery Mode -->
+          <div class="form-group">
+            <label>Mode de livraison *</label>
+            <div class="delivery-options">
+              <div *ngFor="let option of deliveryOptions" 
+                   class="delivery-option" 
+                   [class.selected]="modeLivraison === option.value">
+                <input type="radio" 
+                       [id]="option.value" 
+                       name="modeLivraison" 
+                       [(ngModel)]="modeLivraison" 
+                       [value]="option.value"
+                       (change)="onDeliveryModeChange()">
+                <label [for]="option.value">
+                  <div class="option-header">
+                    <strong>{{ option.label }}</strong>
+                    <span class="price" *ngIf="option.prix > 0">{{ option.prix }} DH</span>
+                    <span class="price gratuit" *ngIf="option.prix === 0">Gratuit</span>
+                  </div>
+                  <div class="option-details">
+                    <span>📦 {{ option.delai }}</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Instructions de livraison (optionnel)</label>
+            <textarea [(ngModel)]="instructionsLivraison" 
+                      placeholder="Code portail, étage, instructions spéciales..."></textarea>
+          </div>
+
           </div>
 
           <div class="form-group">
@@ -173,22 +207,28 @@
             </div>
           </div>
 
+        </div>
           <div class="summary-divider"></div>
 
           <div class="summary-row">
             <span>Sous-total</span>
-            <span>{{ getTotal() | number:'1.2-2' }} DH</span>
+            <span>{{ getSubtotal() | number:'1.2-2' }} DH</span>
           </div>
           <div class="summary-row">
             <span>Livraison</span>
-            <span class="free">Gratuite</span>
+            <span [class.free]="fraisLivraison === 0">
+              {{ fraisLivraison === 0 ? 'Gratuite' : (fraisLivraison | number:'1.2-2') + ' DH' }}
+            </span>
+          </div>
+          <div class="summary-row delivery-estimate" *ngIf="dateLivraisonEstimee">
+            <span>📦 Livraison estimée</span>
+            <span>{{ formatDate(dateLivraisonEstimee) }}</span>
           </div>
           <div class="summary-divider"></div>
           <div class="summary-row total">
             <span>Total</span>
             <span>{{ getTotal() | number:'1.2-2' }} DH</span>
           </div>
-        </div>
       </div>
     </div>
 

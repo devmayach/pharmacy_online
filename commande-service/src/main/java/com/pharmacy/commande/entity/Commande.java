@@ -49,12 +49,29 @@ public class Commande {
 
     private String commentaire;
 
+    @Enumerated(EnumType.STRING)
+    private ModeLivraison modeLivraison = ModeLivraison.STANDARD;
+
+    private Double fraisLivraison = 0.0;
+
+    private LocalDateTime dateLivraisonEstimee;
+
+    private String instructionsLivraison;
+
     public enum StatutCommande {
         EN_ATTENTE,
         CONFIRMEE,
         EN_PREPARATION,
+        PRETE_POUR_EXPEDITION,
         EXPEDIEE,
+        EN_COURS_DE_LIVRAISON,
         LIVREE,
         ANNULEE
+    }
+
+    public enum ModeLivraison {
+        STANDARD,   // 3-5 jours - Gratuit
+        EXPRESS,    // 1-2 jours - 30 DH
+        URGENT      // Même jour - 50 DH
     }
 }

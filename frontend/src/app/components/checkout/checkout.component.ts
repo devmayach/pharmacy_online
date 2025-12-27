@@ -19,6 +19,18 @@ export class CheckoutComponent implements OnInit {
   codePostal: string = '';
   telephone: string = '';
   notes: string = '';
+  instructionsLivraison: string = '';
+  
+  // Delivery mode
+  modeLivraison: string = 'STANDARD';
+  fraisLivraison: number = 0;
+  dateLivraisonEstimee: Date | null = null;
+  
+  deliveryOptions = [
+    { value: 'STANDARD', label: 'Standard', delai: '3-5 jours', prix: 0 },
+    { value: 'EXPRESS', label: 'Express', delai: '1-2 jours', prix: 30 },
+    { value: 'URGENT', label: 'Urgent', delai: 'Même jour (4h)', prix: 50 }
+  ];
   
   // Payment
   paymentMethod: string = 'cash';
@@ -50,9 +62,35 @@ export class CheckoutComponent implements OnInit {
         this.router.navigate(['/login'], { queryParams: { returnUrl: '/checkout' } });
       }
     });
+
+    // Calculer la date estimée initiale
+    this.updateDeliveryEstimate();
+  }
+
+  onDeliveryModeChange() {
+    const selected = this.deliveryOptions.find(opt => opt.value === this.modeLivraison);
+    this.fraisLivraison = selected ? selected.prix : 0;
+    this.updateDeliveryEstimate();
+  }
+
+  updateDeliveryEstimate() {
+    const now = new Date();
+    const selected = this.deliveryOptions.find(opt => opt.value === this.modeLivraison);
+    
+    if (this.modeLivraison === 'STANDARD') {
+      this.dateLivraisonEstimee = new Date(now.getTime() + 4 * 24 * 60 * 60 * 1000);
+    } else if (this.modeLivraison === 'EXPRESS') {
+      this.dateLivraisonEstimee = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
+    } else if (this.modeLivraison === 'URGENT') {
+      this.dateLivraisonEstimee = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+    }
   }
 
   getTotal(): number {
+    return this.cartService.getTotal() + this.fraisLivraison;
+  }
+
+  getSubtotal(): number {
     return this.cartService.getTotal();
   }
 
@@ -80,20 +118,20 @@ export class CheckoutComponent implements OnInit {
     
     this.isProcessing = true;
 
-    // Format lignes selon le DTO backend (produitId et quantite uniquement)
     const lignes = this.cartItems.map(item => ({
       produitId: item.id,
       quantite: item.quantite
     }));
 
-    // Format commande selon CommandeRequest du backend
     const commande = {
       clientNom: `${this.currentUser.prenom} ${this.currentUser.nom}`,
       clientEmail: this.currentUser.email,
       clientTelephone: this.telephone,
       adresseLivraison: `${this.adresse}, ${this.codePostal} ${this.ville}`,
       commentaire: this.notes,
-      lignes: lignes
+      lignes: lignes,
+      modeLivraison: this.modeLivraison,
+      instructionsLivraison: this.instructionsLivraison
     };
 
     this.commandeService.createCommande(commande).subscribe({
@@ -114,5 +152,14 @@ export class CheckoutComponent implements OnInit {
 
   goToOrders() {
     this.router.navigate(['/commandes']);
+  }
+
+  formatDate(date: Date | null): string {
+    if (!date) return '';
+    return date.toLocaleDateString('fr-FR', { 
+      weekday: 'long', 
+      day: 'numeric', 
+      month: 'long' 
+    });
   }
 }

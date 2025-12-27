@@ -14,6 +14,8 @@ import { LivraisonListComponent } from "./components/livraison-list/livraison-li
 import { CartComponent } from "./components/cart/cart.component";
 import { CheckoutComponent } from "./components/checkout/checkout.component";
 import { AdminComponent } from "./components/admin/admin.component";
+import { CommandeTrackingComponent } from "./components/commande-tracking/commande-tracking.component";
+import { AdminCommandesComponent } from "./components/admin-commandes/admin-commandes.component";
 
 @NgModule({
   declarations: [
@@ -27,6 +29,8 @@ import { AdminComponent } from "./components/admin/admin.component";
     CartComponent,
     CheckoutComponent,
     AdminComponent,
+    CommandeTrackingComponent,
+    AdminCommandesComponent,
   ],
   imports: [BrowserModule, HttpClientModule, FormsModule, AppRoutingModule],
   providers: [],

@@ -54,9 +54,34 @@
             <strong>{{ c.numeroCommande }}</strong>
             <span class="order-id">Commande #{{ c.id }}</span>
           </div>
-          <span class="status-badge" [class]="'status-' + c.statut?.toLowerCase()">
+          <span class="status-badge" [class]="getStatusClass(c.statut)">
             {{ getStatusLabel(c.statut) }}
           </span>
+        </div>
+        
+        <!-- Progress Timeline -->
+        <div class="order-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getStatusProgress(c.statut)"></div>
+          </div>
+          <div class="progress-steps">
+            <div class="progress-step" [class.completed]="getStatusProgress(c.statut) >= 25">
+              <div class="step-icon">✓</div>
+              <span>Confirmée</span>
+            </div>
+            <div class="progress-step" [class.completed]="getStatusProgress(c.statut) >= 40">
+              <div class="step-icon">📦</div>
+              <span>Préparation</span>
+            </div>
+            <div class="progress-step" [class.completed]="getStatusProgress(c.statut) >= 75">
+              <div class="step-icon">🚚</div>
+              <span>Expédiée</span>
+            </div>
+            <div class="progress-step" [class.completed]="getStatusProgress(c.statut) === 100">
+              <div class="step-icon">✓</div>
+              <span>Livrée</span>
+            </div>
+          </div>
         </div>
         
         <div class="card-body">
@@ -113,6 +138,13 @@
             <span class="label">Total</span>
             <span class="amount">{{ c.montantTotal | number:'1.2-2' }} DH</span>
           </div>
+          <a [routerLink]="['/tracking', c.id]" class="track-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            Suivre
+          </a>
         </div>
       </div>
     </div>

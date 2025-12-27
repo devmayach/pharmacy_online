@@ -1,0 +1,125 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>Gestion des Commandes</h1>
+    <p class="subtitle">Gérez les statuts et suivez toutes les commandes</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des commandes...</p>
+  </div>
+
+  <!-- Commands Table -->
+  <div *ngIf="!loading" class="admin-content">
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-label">Total</span>
+        <span class="stat-value">{{ commandes.length }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">En attente</span>
+        <span class="stat-value">{{ (commandes | filter:'statut':'EN_ATTENTE').length }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">En cours</span>
+        <span class="stat-value">{{ (commandes | filter:'statut':'EN_PREPARATION':'EN_COURS_DE_LIVRAISON').length }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Livrées</span>
+        <span class="stat-value">{{ (commandes | filter:'statut':'LIVREE').length }}</span>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>N° Commande</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Statut Actuel</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cmd of commandes" [class.selected]="selectedCommande?.id === cmd.id">
+            <td>
+              <strong>{{ cmd.numeroCommande }}</strong><br>
+              <small class="text-muted">ID: {{ cmd.id }}</small>
+            </td>
+            <td>
+              <div class="client-info">
+                <strong>{{ cmd.clientNom }}</strong><br>
+                <small>{{ cmd.clientEmail }}</small>
+              </div>
+            </td>
+            <td>{{ cmd.dateCommande | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <strong class="amount">{{ cmd.montantTotal | number:'1.2-2' }} DH</strong>
+            </td>
+            <td>
+              <span class="status-badge" [class]="getStatusClass(cmd.statut)">
+                {{ getStatusLabel(cmd.statut) }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button (click)="viewDetails(cmd)" class="btn-icon" title="Détails">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <select 
+                  (change)="changerStatut(cmd.id, $any($event.target).value)"
+                  [value]="cmd.statut"
+                  class="status-select">
+                  <option value="" disabled>Changer statut</option>
+                  <option *ngFor="let opt of statusOptions" [value]="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Order Details Panel -->
+    <div *ngIf="selectedCommande" class="details-panel">
+      <div class="panel-header">
+        <h3>Détails de la commande {{ selectedCommande.numeroCommande }}</h3>
+        <button (click)="selectedCommande = null" class="close-btn">&times;</button>
+      </div>
+      <div class="panel-content">
+        <div class="detail-row">
+          <strong>Adresse de livraison:</strong>
+          <span>{{ selectedCommande.adresseLivraison }}</span>
+        </div>
+        <div class="detail-row" *ngIf="selectedCommande.typeLivraison">
+          <strong>Type de livraison:</strong>
+          <span>{{ selectedCommande.typeLivraison }}</span>
+        </div>
+        <div class="detail-row" *ngIf="selectedCommande.dateLivraisonEstimee">
+          <strong>Date estimée:</strong>
+          <span>{{ selectedCommande.dateLivraisonEstimee | date:'dd MMMM yyyy' }}</span>
+        </div>
+        <div class="detail-row" *ngIf="selectedCommande.commentaire">
+          <strong>Commentaire:</strong>
+          <span>{{ selectedCommande.commentaire }}</span>
+        </div>
+        <div class="detail-row">
+          <strong>Articles:</strong>
+        </div>
+        <ul class="items-detail-list">
+          <li *ngFor="let ligne of selectedCommande.lignes">
+            {{ ligne.quantite }}x {{ ligne.produitNom }} - {{ ligne.sousTotal | number:'1.2-2' }} DH
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

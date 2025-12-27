@@ -19,6 +19,9 @@ public interface ProduitRepository extends JpaRepository<Produit, Long> {
     @RestResource(path = "search")
     List<Produit> findByNomContainingIgnoreCase(String nom);
 
+    // Vérifie si un produit existe déjà par son nom (utilisé pour l'initialisation idempotente)
+    boolean existsByNom(String nom);
+
     @RestResource(path = "stock-faible")
     List<Produit> findByStockLessThan(Integer stock);
 }

@@ -27,6 +27,9 @@ public class CommandeService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private LivraisonService livraisonService;
+
     @Transactional
     public Commande creerCommande(CommandeRequest request) {
         // Vérifier le stock pour tous les produits
@@ -52,6 +55,16 @@ public class CommandeService {
         commande.setCommentaire(request.getCommentaire());
         commande.setStatut(Commande.StatutCommande.EN_ATTENTE);
 
+        // Configuration de la livraison
+        Commande.ModeLivraison modeLivraison = request.getModeLivraison() != null 
+                ? request.getModeLivraison() 
+                : Commande.ModeLivraison.STANDARD;
+        
+        commande.setModeLivraison(modeLivraison);
+        commande.setInstructionsLivraison(request.getInstructionsLivraison());
+        commande.setFraisLivraison(livraisonService.calculerFraisLivraison(modeLivraison));
+        commande.setDateLivraisonEstimee(livraisonService.calculerDateLivraisonEstimee(modeLivraison));
+
         double montantTotal = 0.0;
 
         // Créer les lignes de commande et réduire le stock
@@ -75,7 +88,8 @@ public class CommandeService {
                     ligneReq.getQuantite());
         }
 
-        commande.setMontantTotal(montantTotal);
+        // Montant total = produits + frais de livraison
+        commande.setMontantTotal(montantTotal + commande.getFraisLivraison());
 
         Commande savedCommande = commandeRepository.save(commande);
 
@@ -89,11 +103,22 @@ public class CommandeService {
         return "CMD-" + UUID.randomUUID().toString().substring(0, 8)
                 .toUpperCase();
     }
-
     public Commande changerStatut(Long id, Commande.StatutCommande statut) {
         Commande commande = commandeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Commande non trouvée"));
+        
+        Commande.StatutCommande ancienStatut = commande.getStatut();
         commande.setStatut(statut);
-        return commandeRepository.save(commande);
+        Commande updatedCommande = commandeRepository.save(commande);
+        
+        // Envoyer email selon le nouveau statut
+        if (statut == Commande.StatutCommande.EXPEDIEE || 
+            statut == Commande.StatutCommande.EN_COURS_DE_LIVRAISON) {
+            emailService.envoyerEmailExpedition(updatedCommande);
+        } else if (statut == Commande.StatutCommande.LIVREE) {
+            emailService.envoyerEmailLivraison(updatedCommande);
+        }
+        
+        return updatedCommande;
     }
 }

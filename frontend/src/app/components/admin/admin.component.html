@@ -470,9 +470,10 @@
         <table>
           <thead>
             <tr>
-              <th>ID</th>
+              <th>N° Suivi</th>
               <th>Commande</th>
               <th>Adresse</th>
+              <th>Livreur</th>
               <th>Date prévue</th>
               <th>Statut</th>
               <th>Actions</th>
@@ -480,9 +481,24 @@
           </thead>
           <tbody>
             <tr *ngFor="let livraison of livraisons">
-              <td>#{{ livraison.id }}</td>
-              <td class="order-ref">#{{ livraison.commandeId }}</td>
-              <td class="address-cell">{{ livraison.adresse }}</td>
+              <td><strong>{{ livraison.numeroSuivi }}</strong></td>
+              <td class="order-ref">
+                <div><strong>{{ livraison.numeroCommande }}</strong></div>
+                <div style="font-size: 0.85em; color: #666;">ID: {{ livraison.commandeId }}</div>
+              </td>
+              <td class="address-cell">
+                <div><strong>{{ livraison.adresse }}</strong></div>
+                <div style="font-size: 0.85em; color: #666;" *ngIf="livraison.ville">{{ livraison.ville }}{{ livraison.codePostal ? ' - ' + livraison.codePostal : '' }}</div>
+              </td>
+              <td>
+                <div *ngIf="livraison.livreur; else noLivreur">
+                  <div><strong>{{ livraison.livreur }}</strong></div>
+                  <div style="font-size: 0.85em; color: #666;">{{ livraison.telephoneLivreur }}</div>
+                </div>
+                <ng-template #noLivreur>
+                  <span style="color: #999;">Non assigné</span>
+                </ng-template>
+              </td>
               <td>{{ livraison.dateLivraisonPrevue | date:'dd/MM/yyyy' }}</td>
               <td>
                 <span class="status-badge" [ngClass]="getStatusClass(livraison.statut)">
@@ -492,9 +508,12 @@
               <td>
                 <select class="status-select" [value]="livraison.statut" (change)="updateDeliveryStatus(livraison, $any($event.target).value)">
                   <option value="EN_ATTENTE">En attente</option>
-                  <option value="EN_COURS">En cours</option>
-                  <option value="TERMINEE">Terminée</option>
-                  <option value="ANNULEE">Annulée</option>
+                  <option value="PREPAREE">Préparée</option>
+                  <option value="EN_TRANSIT">En transit</option>
+                  <option value="EN_COURS_DE_LIVRAISON">En cours de livraison</option>
+                  <option value="LIVREE">Livrée</option>
+                  <option value="ECHEC">Échec</option>
+                  <option value="RETOURNEE">Retournée</option>
                 </select>
               </td>
             </tr>

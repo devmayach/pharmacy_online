@@ -393,3 +393,123 @@
     justify-content: space-between;
   }
 }
+
+/* Status Colors */
+.status-pending { background: #fff3cd; color: #856404; }
+.status-confirmed { background: #d1ecf1; color: #0c5460; }
+.status-preparing { background: #d1ecf1; color: #0c5460; }
+.status-ready { background: #cfe2ff; color: #084298; }
+.status-shipped { background: #cfe2ff; color: #084298; }
+.status-delivering { background: #cfe2ff; color: #084298; }
+.status-delivered { background: #d1e7dd; color: #0f5132; }
+.status-cancelled { background: #f8d7da; color: #842029; }
+
+/* Progress Timeline */
+.order-progress {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #e0e0e0;
+  border-radius: 2px;
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1a5744 0%, #2d7a5f 100%);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.progress-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  opacity: 0.4;
+  transition: all 0.3s ease;
+}
+
+.progress-step.completed {
+  opacity: 1;
+}
+
+.step-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e0e0e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 8px;
+  transition: all 0.3s ease;
+}
+
+.progress-step.completed .step-icon {
+  background: #1a5744;
+  color: white;
+  box-shadow: 0 2px 8px rgba(26, 87, 68, 0.3);
+}
+
+.progress-step span {
+  font-size: 0.75rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.progress-step.completed span {
+  color: #1a5744;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .progress-step span {
+    font-size: 0.65rem;
+  }
+  
+  .step-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}
+
+/* Track Button */
+.track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #1a5744;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.track-btn:hover {
+  background: #143d31;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(26, 87, 68, 0.3);
+}
+
+.track-btn svg {
+  stroke: currentColor;
+}

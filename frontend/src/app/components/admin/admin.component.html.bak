@@ -1,0 +1,695 @@
+<div class="admin-page">
+  <!-- Notification Toast -->
+  <div class="notification-toast" *ngIf="notification" [ngClass]="notification.type">
+    <svg *ngIf="notification.type === 'success'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <svg *ngIf="notification.type === 'error'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    <span>{{ notification.message }}</span>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="admin-logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0H5m14 0l2-2m-2 2l2 2M5 21l-2-2m2 2l-2 2"/>
+          <path d="M9 7h6m-3-3v6"/>
+        </svg>
+      </div>
+      <div class="admin-info">
+        <span class="admin-name">{{ currentUser?.prenom }} {{ currentUser?.nom }}</span>
+        <span class="admin-role">Administrateur</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button [class.active]="activeTab === 'dashboard'" (click)="setActiveTab('dashboard')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="9"/>
+          <rect x="14" y="3" width="7" height="5"/>
+          <rect x="14" y="12" width="7" height="9"/>
+          <rect x="3" y="16" width="7" height="5"/>
+        </svg>
+        <span>Tableau de bord</span>
+      </button>
+      <button [class.active]="activeTab === 'produits'" (click)="setActiveTab('produits')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span>Produits</span>
+        <span class="badge warning" *ngIf="stats.produitsRupture > 0">{{ stats.produitsRupture }}</span>
+      </button>
+      <button [class.active]="activeTab === 'commandes'" (click)="setActiveTab('commandes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="2"/>
+          <path d="M9 14l2 2 4-4"/>
+        </svg>
+        <span>Commandes</span>
+        <span class="badge" *ngIf="stats.commandesEnAttente > 0">{{ stats.commandesEnAttente }}</span>
+      </button>
+      <button [class.active]="activeTab === 'livraisons'" (click)="setActiveTab('livraisons')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="3" width="15" height="13"/>
+          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/>
+          <circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+        <span>Livraisons</span>
+        <span class="badge" *ngIf="stats.livraisonsEnCours > 0">{{ stats.livraisonsEnCours }}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/" class="back-to-site">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>Retour au site</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- ==================== DASHBOARD TAB ==================== -->
+    <div class="tab-content" *ngIf="activeTab === 'dashboard'">
+      <div class="page-header">
+        <h1>Tableau de bord</h1>
+        <p class="page-subtitle">Vue d'ensemble de votre pharmacie</p>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats.totalProduits }}</span>
+            <span class="stat-label">Produits</span>
+          </div>
+          <div class="stat-trend" *ngIf="stats.produitsRupture > 0">
+            <span class="trend-down">{{ stats.produitsRupture }} en rupture</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="2"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats.totalCommandes }}</span>
+            <span class="stat-label">Commandes</span>
+          </div>
+          <div class="stat-trend" *ngIf="stats.commandesEnAttente > 0">
+            <span class="trend-warning">{{ stats.commandesEnAttente }} en attente</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="3" width="15" height="13"/>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+              <circle cx="5.5" cy="18.5" r="2.5"/>
+              <circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats.totalLivraisons }}</span>
+            <span class="stat-label">Livraisons</span>
+          </div>
+          <div class="stat-trend" *ngIf="stats.livraisonsEnCours > 0">
+            <span class="trend-info">{{ stats.livraisonsEnCours }} en cours</span>
+          </div>
+        </div>
+
+        <div class="stat-card highlight">
+          <div class="stat-icon gold">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats.chiffreAffaires | number:'1.0-0' }} DH</span>
+            <span class="stat-label">Chiffre d'affaires</span>
+          </div>
+          <div class="stat-trend">
+            <span class="trend-success">{{ stats.chiffreAffairesMois | number:'1.0-0' }} DH ce mois</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Status Overview -->
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3>Statut des commandes</h3>
+          </div>
+          <div class="order-stats">
+            <div class="order-stat-item">
+              <div class="order-stat-bar pending" [style.width.%]="stats.totalCommandes ? (stats.commandesEnAttente / stats.totalCommandes * 100) : 0"></div>
+              <span class="order-stat-label">En attente</span>
+              <span class="order-stat-value">{{ stats.commandesEnAttente }}</span>
+            </div>
+            <div class="order-stat-item">
+              <div class="order-stat-bar confirmed" [style.width.%]="stats.totalCommandes ? (stats.commandesConfirmees / stats.totalCommandes * 100) : 0"></div>
+              <span class="order-stat-label">Confirmées</span>
+              <span class="order-stat-value">{{ stats.commandesConfirmees }}</span>
+            </div>
+            <div class="order-stat-item">
+              <div class="order-stat-bar preparing" [style.width.%]="stats.totalCommandes ? (stats.commandesEnPreparation / stats.totalCommandes * 100) : 0"></div>
+              <span class="order-stat-label">En préparation</span>
+              <span class="order-stat-value">{{ stats.commandesEnPreparation }}</span>
+            </div>
+            <div class="order-stat-item">
+              <div class="order-stat-bar shipped" [style.width.%]="stats.totalCommandes ? (stats.commandesExpediees / stats.totalCommandes * 100) : 0"></div>
+              <span class="order-stat-label">Expédiées</span>
+              <span class="order-stat-value">{{ stats.commandesExpediees }}</span>
+            </div>
+            <div class="order-stat-item">
+              <div class="order-stat-bar delivered" [style.width.%]="stats.totalCommandes ? (stats.commandesLivrees / stats.totalCommandes * 100) : 0"></div>
+              <span class="order-stat-label">Livrées</span>
+              <span class="order-stat-value">{{ stats.commandesLivrees }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3>Produits par catégorie</h3>
+          </div>
+          <div class="category-stats">
+            <div class="category-stat-item" *ngFor="let cat of getCategoryStats()">
+              <div class="category-info">
+                <span class="category-name">{{ cat.categorie }}</span>
+                <span class="category-count">{{ cat.count }} produits</span>
+              </div>
+              <span class="category-value">{{ cat.value | number:'1.0-0' }} DH</span>
+            </div>
+            <div class="empty-category" *ngIf="getCategoryStats().length === 0">
+              <p>Aucune donnée disponible</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Orders & Low Stock -->
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3>Commandes récentes</h3>
+            <button class="view-all-btn" (click)="setActiveTab('commandes')">Voir tout</button>
+          </div>
+          <div class="recent-orders">
+            <div class="order-item" *ngFor="let order of getRecentOrders()">
+              <div class="order-main">
+                <span class="order-number">#{{ order.numeroCommande }}</span>
+                <span class="order-client">{{ order.clientNom }}</span>
+              </div>
+              <div class="order-details">
+                <span class="order-date">{{ order.dateCommande | date:'dd/MM/yyyy HH:mm' }}</span>
+                <span class="order-amount">{{ order.montantTotal | number:'1.2-2' }} DH</span>
+              </div>
+              <span class="status-badge" [ngClass]="getStatusClass(order.statut)">{{ getStatusLabel(order.statut) }}</span>
+            </div>
+            <div class="empty-orders" *ngIf="getRecentOrders().length === 0">
+              <p>Aucune commande récente</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="card-header">
+            <h3>Alertes stock</h3>
+            <button class="view-all-btn" (click)="setActiveTab('produits')">Voir tout</button>
+          </div>
+          <div class="stock-alerts">
+            <div class="stock-item" *ngFor="let product of getLowStockProducts()" [ngClass]="getStockStatus(product.stock)">
+              <div class="stock-main">
+                <span class="stock-name">{{ product.nom }}</span>
+                <span class="stock-category">{{ product.categorie }}</span>
+              </div>
+              <div class="stock-indicator">
+                <span class="stock-count" [ngClass]="getStockStatus(product.stock)">{{ product.stock }} unités</span>
+              </div>
+            </div>
+            <div class="empty-stock" *ngIf="getLowStockProducts().length === 0">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <p>Tous les stocks sont OK</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PRODUCTS TAB ==================== -->
+    <div class="tab-content" *ngIf="activeTab === 'produits'">
+      <div class="page-header">
+        <div>
+          <h1>Gestion des Produits</h1>
+          <p class="page-subtitle">{{ stats.totalProduits }} produits au total</p>
+        </div>
+        <button class="btn-primary" (click)="openProductForm()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Ajouter un produit
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" placeholder="Rechercher un produit..." [(ngModel)]="searchProduit" (input)="applyProduitsFilter()">
+        </div>
+        <select [(ngModel)]="filterCategorie" (change)="applyProduitsFilter()">
+          <option value="">Toutes les catégories</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <!-- Products Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Produit</th>
+              <th>Catégorie</th>
+              <th>Laboratoire</th>
+              <th>Prix</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let produit of filteredProduits">
+              <td>
+                <div class="product-image">
+                  <img *ngIf="produit.imageUrl" [src]="produit.imageUrl" [alt]="produit.nom" />
+                  <div class="no-image" *ngIf="!produit.imageUrl">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="product-cell">
+                  <span class="product-name">{{ produit.nom }}</span>
+                  <span class="prescription-tag" *ngIf="produit.prescriptionRequise">Ordonnance</span>
+                </div>
+              </td>
+              <td>{{ produit.categorie || '-' }}</td>
+              <td>{{ produit.laboratoire || '-' }}</td>
+              <td class="price-cell">{{ produit.prix | number:'1.2-2' }} DH</td>
+              <td>
+                <span class="stock-badge" [ngClass]="getStockStatus(produit.stock)">
+                  {{ getStockLabel(produit.stock) }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button class="btn-icon edit" (click)="openProductForm(produit)" title="Modifier">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  <button class="btn-icon delete" (click)="confirmDeleteProduct(produit)" title="Supprimer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-table" *ngIf="filteredProduits.length === 0">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+          </svg>
+          <p>Aucun produit trouvé</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ORDERS TAB ==================== -->
+    <div class="tab-content" *ngIf="activeTab === 'commandes'">
+      <div class="page-header">
+        <div>
+          <h1>Gestion des Commandes</h1>
+          <p class="page-subtitle">{{ stats.totalCommandes }} commandes au total</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" placeholder="Rechercher par numéro, client..." [(ngModel)]="searchCommande" (input)="applyCommandesFilter()">
+        </div>
+        <select [(ngModel)]="filterStatutCommande" (change)="applyCommandesFilter()">
+          <option value="">Tous les statuts</option>
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="CONFIRMEE">Confirmée</option>
+          <option value="EN_PREPARATION">En préparation</option>
+          <option value="EXPEDIEE">Expédiée</option>
+          <option value="LIVREE">Livrée</option>
+          <option value="ANNULEE">Annulée</option>
+        </select>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Numéro</th>
+              <th>Client</th>
+              <th>Date</th>
+              <th>Montant</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let commande of filteredCommandes">
+              <td class="order-number-cell">
+                <span class="order-num">#{{ commande.numeroCommande }}</span>
+              </td>
+              <td>
+                <div class="client-cell">
+                  <span class="client-name">{{ commande.clientNom }}</span>
+                  <span class="client-email">{{ commande.clientEmail }}</span>
+                </div>
+              </td>
+              <td>{{ commande.dateCommande | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="price-cell">{{ commande.montantTotal | number:'1.2-2' }} DH</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(commande.statut)">
+                  {{ getStatusLabel(commande.statut) }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button class="btn-icon view" (click)="viewOrderDetail(commande)" title="Voir détails">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                  <select class="status-select" [value]="commande.statut" (change)="updateOrderStatus(commande, $any($event.target).value)">
+                    <option value="EN_ATTENTE">En attente</option>
+                    <option value="CONFIRMEE">Confirmée</option>
+                    <option value="EN_PREPARATION">En préparation</option>
+                    <option value="EXPEDIEE">Expédiée</option>
+                    <option value="LIVREE">Livrée</option>
+                    <option value="ANNULEE">Annulée</option>
+                  </select>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-table" *ngIf="filteredCommandes.length === 0">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="2"/>
+          </svg>
+          <p>Aucune commande trouvée</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DELIVERIES TAB ==================== -->
+    <div class="tab-content" *ngIf="activeTab === 'livraisons'">
+      <div class="page-header">
+        <div>
+          <h1>Gestion des Livraisons</h1>
+          <p class="page-subtitle">{{ stats.totalLivraisons }} livraisons au total</p>
+        </div>
+      </div>
+
+      <!-- Deliveries Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Commande</th>
+              <th>Adresse</th>
+              <th>Date prévue</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let livraison of livraisons">
+              <td>#{{ livraison.id }}</td>
+              <td class="order-ref">#{{ livraison.commandeId }}</td>
+              <td class="address-cell">{{ livraison.adresse }}</td>
+              <td>{{ livraison.dateLivraisonPrevue | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(livraison.statut)">
+                  {{ getStatusLabel(livraison.statut) }}
+                </span>
+              </td>
+              <td>
+                <select class="status-select" [value]="livraison.statut" (change)="updateDeliveryStatus(livraison, $any($event.target).value)">
+                  <option value="EN_ATTENTE">En attente</option>
+                  <option value="EN_COURS">En cours</option>
+                  <option value="TERMINEE">Terminée</option>
+                  <option value="ANNULEE">Annulée</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-table" *ngIf="livraisons.length === 0">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="3" width="15" height="13"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          <p>Aucune livraison trouvée</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Product Form Modal -->
+  <div class="modal-overlay" *ngIf="showProductForm" (click)="closeProductForm()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingProduct ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+        <button class="close-btn" (click)="closeProductForm()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nom du produit *</label>
+          <input type="text" [(ngModel)]="productForm.nom" placeholder="Ex: Doliprane 500mg">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="productForm.description" rows="3" placeholder="Description du produit..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prix (DH) *</label>
+            <input type="number" [(ngModel)]="productForm.prix" placeholder="0.00" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input type="number" [(ngModel)]="productForm.stock" placeholder="0" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Catégorie</label>
+            <select [(ngModel)]="productForm.categorie">
+              <option value="">Choisir une catégorie</option>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Laboratoire</label>
+            <select [(ngModel)]="productForm.laboratoire">
+              <option value="">Choisir un laboratoire</option>
+              <option *ngFor="let lab of laboratoires" [value]="lab">{{ lab }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>URL de l'image</label>
+          <input type="url" [(ngModel)]="productForm.imageUrl" placeholder="https://exemple.com/image.jpg">
+          <div class="image-preview" *ngIf="productForm.imageUrl">
+            <img [src]="productForm.imageUrl" alt="Aperçu" (error)="productForm.imageUrl = ''"/>
+          </div>
+        </div>
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="productForm.prescriptionRequise">
+            <span class="checkmark"></span>
+            Ordonnance requise
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeProductForm()">Annuler</button>
+        <button class="btn-primary" (click)="saveProduct()">
+          {{ editingProduct ? 'Enregistrer' : 'Ajouter' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div class="modal-overlay" *ngIf="showOrderDetail" (click)="closeOrderDetail()">
+    <div class="modal modal-lg" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Commande #{{ selectedCommande?.numeroCommande }}</h2>
+        <button class="close-btn" (click)="closeOrderDetail()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" *ngIf="selectedCommande">
+        <div class="order-detail-grid">
+          <div class="order-detail-section">
+            <h4>Informations client</h4>
+            <div class="detail-row">
+              <span class="detail-label">Nom</span>
+              <span class="detail-value">{{ selectedCommande.clientNom }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">{{ selectedCommande.clientEmail }}</span>
+            </div>
+            <div class="detail-row" *ngIf="selectedCommande.clientTelephone">
+              <span class="detail-label">Téléphone</span>
+              <span class="detail-value">{{ selectedCommande.clientTelephone }}</span>
+            </div>
+          </div>
+          <div class="order-detail-section">
+            <h4>Livraison</h4>
+            <div class="detail-row">
+              <span class="detail-label">Adresse</span>
+              <span class="detail-value">{{ selectedCommande.adresseLivraison }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Date commande</span>
+              <span class="detail-value">{{ selectedCommande.dateCommande | date:'dd/MM/yyyy à HH:mm' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Statut</span>
+              <span class="status-badge" [ngClass]="getStatusClass(selectedCommande.statut)">{{ getStatusLabel(selectedCommande.statut) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-items-section">
+          <h4>Articles commandés</h4>
+          <table class="order-items-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+              <th>Produit</th>
+                <th>Prix unitaire</th>
+                <th>Quantité</th>
+                <th>Sous-total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ligne of selectedCommande.lignes">
+                <td>{{ ligne.produitNom }}</td>
+                <td>{{ ligne.prixUnitaire | number:'1.2-2' }} DH</td>
+                <td>{{ ligne.quantite }}</td>
+                <td>{{ ligne.sousTotal | number:'1.2-2' }} DH</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="total-label">Total</td>
+                <td class="total-value">{{ selectedCommande.montantTotal | number:'1.2-2' }} DH</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="order-comment" *ngIf="selectedCommande.commentaire">
+          <h4>Commentaire</h4>
+          <p>{{ selectedCommande.commentaire }}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeOrderDetail()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="cancelDelete()">
+    <div class="modal modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header delete-header">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="modal-body text-center">
+        <h3>Supprimer ce produit ?</h3>
+        <p>Êtes-vous sûr de vouloir supprimer <strong>{{ productToDelete?.nom }}</strong> ? Cette action est irréversible.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="cancelDelete()">Annuler</button>
+        <button class="btn-danger" (click)="deleteProduct()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>

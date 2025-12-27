@@ -44,12 +44,24 @@ interface LigneCommande {
 
 interface Livraison {
   id: number;
+  numeroSuivi: string;
   commandeId: number;
+  numeroCommande: string;
   adresse: string;
+  ville?: string;
+  codePostal?: string;
+  pays?: string;
+  latitude?: number;
+  longitude?: number;
+  dateCreation: string;
+  dateExpedition?: string;
   dateLivraisonPrevue: string;
-  dateLivraisonEffective?: string;
+  dateLivraisonReelle?: string;
   statut: string;
-  livreurNom?: string;
+  livreur?: string;
+  telephoneLivreur?: string;
+  commentaire?: string;
+  fraisLivraison: number;
 }
 
 @Component({

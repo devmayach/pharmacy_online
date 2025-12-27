@@ -1,10 +1,11 @@
 import { Injectable } from "@angular/core";
 import { ApiService } from "./api.service";
 import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
+import { map, tap, catchError } from "rxjs/operators";
 import { Livraison } from "../models/livraison.model";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../environments/environment";
+import { throwError } from 'rxjs';
 
 @Injectable({ providedIn: "root" })
 export class LivraisonService {
@@ -12,7 +13,7 @@ export class LivraisonService {
   private apiUrl = `${environment.apiBase}/livraisons`;
   
   constructor(private api: ApiService, private http: HttpClient) {}
-
+  
   getAll(): Observable<Livraison[]> {
     return this.api.get<any>(this.basePath).pipe(
       map((response) => {
@@ -41,7 +42,23 @@ export class LivraisonService {
   }
 
   updateStatut(id: number, statut: string): Observable<Livraison> {
-    // The backend expects a query param, not a body
-    return this.http.put<Livraison>(`${this.apiUrl}/${id}/statut?statut=${statut}`, {});
+    const url = `${this.apiUrl}/${id}/statut?statut=${statut}`;
+    console.log(`🔄 [LivraisonService] Updating statut: ${url}`);
+    
+    return this.http.put<Livraison>(url, {}).pipe(
+      tap(response => {
+        console.log('✅ [LivraisonService] Statut updated successfully:', response);
+      }),
+      catchError(error => {
+        console.error('❌ [LivraisonService] Error updating statut:', error);
+        console.error('❌ [LivraisonService] Error details:', {
+          status: error.status,
+          statusText: error.statusText,
+          message: error.message,
+          url: url
+        });
+        return throwError(() => error);
+      })
+    );
   }
 }

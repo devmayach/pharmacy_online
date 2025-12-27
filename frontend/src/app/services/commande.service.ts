@@ -45,7 +45,10 @@ export class CommandeService {
   }
 
   updateStatut(id: number, statut: string): Observable<Commande> {
-    // The backend expects a query param, not a body
     return this.http.put<Commande>(`${this.apiUrl}/${id}/statut?statut=${statut}`, {});
+  }
+
+  getCommande(id: number): Observable<Commande> {
+    return this.http.get<Commande>(`${this.apiUrl}/${id}`);
   }
 }

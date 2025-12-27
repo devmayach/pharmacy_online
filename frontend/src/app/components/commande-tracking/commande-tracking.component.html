@@ -1,0 +1,156 @@
+<div class="pharmacy-page">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1 class="hero-title">Suivi de Commande</h1>
+        <p class="hero-subtitle">Suivez votre commande en temps réel</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <section *ngIf="loading" class="content-section">
+    <div class="loading-state">
+      <div class="spinner-ring"></div>
+      <p>Chargement des informations...</p>
+    </div>
+  </section>
+
+  <!-- Error State -->
+  <section *ngIf="error && !loading" class="content-section">
+    <div class="error-state">
+      <div class="error-icon">❌</div>
+      <h2>Commande introuvable</h2>
+      <p>Impossible de charger les détails de cette commande.</p>
+      <a routerLink="/mes-commandes" class="back-btn">Retour aux commandes</a>
+    </div>
+  </section>
+
+  <!-- Tracking Details -->
+  <section *ngIf="!loading && !error && commande" class="content-section">
+    <!-- Order Header -->
+    <div class="tracking-header">
+      <div class="order-info">
+        <h2>{{ commande.numeroCommande }}</h2>
+        <p class="order-date">Commandée le {{ commande.dateCommande | date:'dd MMMM yyyy à HH:mm' }}</p>
+      </div>
+      <div class="current-status">
+        <span class="status-badge" [class]="getStatusClass(commande.statut)">
+          {{ getStatusLabel(commande.statut) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Progress Timeline -->
+    <div class="detailed-timeline">
+      <h3>Progression de votre commande</h3>
+      <div class="timeline-container">
+        <div class="timeline-track">
+          <div class="timeline-progress" [style.height.%]="getStatusProgress(commande.statut)"></div>
+        </div>
+        <div class="timeline-steps">
+          <div *ngFor="let step of getDetailedTimeline()" 
+               class="timeline-step"
+               [class.completed]="step.completed">
+            <div class="step-marker">
+              <div class="step-dot">
+                <span *ngIf="step.completed">✓</span>
+              </div>
+            </div>
+            <div class="step-content">
+              <div class="step-icon">{{ step.icon }}</div>
+              <div class="step-label">{{ step.label }}</div>
+              <div class="step-time" *ngIf="step.completed">
+                {{ commande.dateCommande | date:'dd/MM/yyyy HH:mm' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Details Grid -->
+    <div class="details-grid">
+      <!-- Delivery Info -->
+      <div class="detail-card">
+        <div class="card-header-small">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <h3>Adresse de livraison</h3>
+        </div>
+        <p class="address-text">{{ commande.adresseLivraison || 'Non spécifiée' }}</p>
+        <div class="delivery-info" *ngIf="commande.typeLivraison">
+          <span class="delivery-type">{{ commande.typeLivraison }}</span>
+          <span class="delivery-date" *ngIf="commande.dateLivraisonEstimee">
+            Estimée: {{ commande.dateLivraisonEstimee | date:'dd MMMM yyyy' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Items List -->
+      <div class="detail-card">
+        <div class="card-header-small">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+          </svg>
+          <h3>Articles ({{ commande.lignes?.length || 0 }})</h3>
+        </div>
+        <ul class="tracking-items-list">
+          <li *ngFor="let ligne of commande.lignes" class="tracking-item">
+            <span class="item-qty-badge">{{ ligne.quantite }}x</span>
+            <span class="item-name-tracking">{{ ligne.produitNom }}</span>
+            <span class="item-price-tracking">{{ ligne.sousTotal | number:'1.2-2' }} DH</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Payment Summary -->
+      <div class="detail-card">
+        <div class="card-header-small">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+          <h3>Paiement</h3>
+        </div>
+        <div class="payment-details">
+          <div class="payment-row">
+            <span>Méthode</span>
+            <strong>{{ commande.methodePaiement || 'Non spécifiée' }}</strong>
+          </div>
+          <div class="payment-row" *ngIf="commande.fraisLivraison">
+            <span>Frais de livraison</span>
+            <span>{{ commande.fraisLivraison | number:'1.2-2' }} DH</span>
+          </div>
+          <div class="payment-row total-row">
+            <span>Total</span>
+            <strong class="total-amount-tracking">{{ commande.montantTotal | number:'1.2-2' }} DH</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info -->
+      <div class="detail-card" *ngIf="commande.commentaire">
+        <div class="card-header-small">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <h3>Commentaire</h3>
+        </div>
+        <p class="comment-text">{{ commande.commentaire }}</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="tracking-actions">
+      <a routerLink="/mes-commandes" class="btn-secondary">Retour aux commandes</a>
+      <button class="btn-primary" *ngIf="commande.statut !== 'ANNULEE' && commande.statut !== 'LIVREE'">
+        Contacter le support
+      </button>
+    </div>
+  </section>
+</div>
